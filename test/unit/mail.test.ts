@@ -7,7 +7,6 @@ import { sanitizeSignature } from '../../src/worker/mail/signature';
 import { textToSafeHtml } from '../../src/web/lib/linkify';
 import { buildMime, encodeQuotedPrintable } from '../../src/worker/mail/mime';
 import { buildReferences, normalizeSubject, parseIdList } from '../../src/worker/mail/threading';
-import { authSpamReason, parseAuthResults } from '../../src/worker/mail/auth-results';
 import { decodeAttachment } from '../../src/worker/mail/decode';
 
 const enc = new TextEncoder();
@@ -79,15 +78,6 @@ JVBERi0xLjQK
     expect(a.contentType).toBe('application/pdf');
     const bytes = decodeAttachment(message.subarray(a.offset, a.offset + a.length), a.encoding);
     expect(new TextDecoder().decode(bytes)).toBe('%PDF-1.4\n');
-  });
-
-  it('trusts only the Cloudflare Authentication-Results header', () => {
-    const s = scan(message);
-    const r = parseAuthResults(s.headerList);
-    expect(r).toEqual({ spf: 'pass', dkim: 'pass', dmarc: 'pass' });
-    expect(authSpamReason(r)).toBeNull();
-    expect(authSpamReason({ spf: 'pass', dkim: 'pass', dmarc: 'fail' })).toMatch(/DMARC/);
-    expect(authSpamReason({ spf: 'fail', dkim: null, dmarc: 'none' })).toMatch(/SPF/);
   });
 
   it('handles plain single-part mail', () => {

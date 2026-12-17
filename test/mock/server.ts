@@ -19,6 +19,13 @@ const server = createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(state));
     return;
   }
+  // Publishes TXT records in the fake public DNS: {"name": "...", "records": ["..."]}.
+  if (req.url === '/__mock/txt' && req.method === 'POST') {
+    const { name, records } = JSON.parse(Buffer.concat(chunks).toString()) as { name: string; records: string[] };
+    state.publicTxt[name] = records;
+    res.writeHead(200).end('{"ok":true}');
+    return;
+  }
   const request = new Request(url, {
     method: req.method,
     headers: Object.entries(req.headers).flatMap(([k, v]) => (Array.isArray(v) ? v.map((x) => [k, x] as [string, string]) : v ? [[k, v] as [string, string]] : [])),

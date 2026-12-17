@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { mergeSpf, spfLookupCount, unquoteTxt } from '../../src/worker/cloudflare/spf';
 import { planRecords, quoteTxt, type CfDnsRecord } from '../../src/worker/cloudflare/dns';
 import { bimiRecord, checkBimiSvg, checkCertificate, dmarcEnforced, enforcedDmarc } from '../../src/worker/mail/bimi';
-import { orgDomain, recordTag, senderDomain } from '../../src/worker/services/sender-logos';
+import { orgDomain } from '../../src/worker/mail/dmarc';
+import { recordTags } from '../../src/worker/mail/tags';
+import { senderDomain } from '../../src/worker/services/sender-logos';
 import { base32Decode, base32Encode, totpCode, verifyTotp } from '../../src/worker/lib/totp';
 import { loginNetwork } from '../../src/worker/auth/rate-limit';
 import { decrypt, encrypt } from '../../src/worker/lib/crypto';
@@ -133,9 +135,9 @@ describe("senders' logos", () => {
     expect(orgDomain('mail.example.co.uk')).toBe('example.co.uk');
     expect(orgDomain('a.b.example.de')).toBe('example.de');
     expect(senderDomain('Ann.Lee@Mail.Example.COM')).toBe('mail.example.com');
-    expect(recordTag('v=BIMI1;l=https://a.test/l.svg;a=https://a.test/c.pem', 'l')).toBe('https://a.test/l.svg');
-    expect(recordTag('v=BIMI1; l=; a=;', 'l')).toBe('');
-    expect(recordTag('v=BIMI1; a=x', 'l')).toBeUndefined();
+    expect(recordTags('v=BIMI1;l=https://a.test/l.svg;a=https://a.test/c.pem').get('l')).toBe('https://a.test/l.svg');
+    expect(recordTags('v=BIMI1; l=; a=;').get('l')).toBe('');
+    expect(recordTags('v=BIMI1; a=x').get('l')).toBeUndefined();
   });
 });
 

@@ -1,0 +1,14 @@
+{
+  "sel2048._domainkey.signer.test": [
+    "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA34KtAxb4bEqk6J4GsUvCbaDbnklef7D7jUyvEfFkuPj7y5VJVJEZuS0CUOlT0RM5VH2l+i09Fu/IY2rFttWu/0ktppM8gG8cs24Yb/SmVmfbhOl3YULZQkqTpAAjITQUsJ752KoSlIywx82niP0i0qsI1Cqv+mAysm2MkCcFkDsv5k0NliEwHDDdNftf6yE1LKGTgDyiv0tGrbaXUhHZ2eKn05rpnNT4gCSID9Lg903K1EDhqtXKbSMVfA+TwflCKhk9oEnNut/5Dy1hqZd5xiqBJRdpkXAi4JVePvNKOTFwVtG2jVa9flAMAF7PFgfS7rx+yyFoTk0uhKxwVy0GUQIDAQAB"
+  ],
+  "selpkcs1._domainkey.signer.test": [
+    "v=DKIM1; k=rsa; p=MIIBCgKCAQEA34KtAxb4bEqk6J4GsUvCbaDbnklef7D7jUyvEfFkuPj7y5VJVJEZuS0CUOlT0RM5VH2l+i09Fu/IY2rFttWu/0ktppM8gG8cs24Yb/SmVmfbhOl3YULZQkqTpAAjITQUsJ752KoSlIywx82niP0i0qsI1Cqv+mAysm2MkCcFkDsv5k0NliEwHDDdNftf6yE1LKGTgDyiv0tGrbaXUhHZ2eKn05rpnNT4gCSID9Lg903K1EDhqtXKbSMVfA+TwflCKhk9oEnNut/5Dy1hqZd5xiqBJRdpkXAi4JVePvNKOTFwVtG2jVa9flAMAF7PFgfS7rx+yyFoTk0uhKxwVy0GUQIDAQAB"
+  ],
+  "seled._domainkey.signer.test": [
+    "v=DKIM1; k=ed25519; p=pt3nH1W/C9RbFxvqUrjJ0LZdMauTyNWmiP8WYVrQnEI="
+  ],
+  "sel2048._domainkey.esp.test": [
+    "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA34KtAxb4bEqk6J4GsUvCbaDbnklef7D7jUyvEfFkuPj7y5VJVJEZuS0CUOlT0RM5VH2l+i09Fu/IY2rFttWu/0ktppM8gG8cs24Yb/SmVmfbhOl3YULZQkqTpAAjITQUsJ752KoSlIywx82niP0i0qsI1Cqv+mAysm2MkCcFkDsv5k0NliEwHDDdNftf6yE1LKGTgDyiv0tGrbaXUhHZ2eKn05rpnNT4gCSID9Lg903K1EDhqtXKbSMVfA+TwflCKhk9oEnNut/5Dy1hqZd5xiqBJRdpkXAi4JVePvNKOTFwVtG2jVa9flAMAF7PFgfS7rx+yyFoTk0uhKxwVy0GUQIDAQAB"
+  ]
+}

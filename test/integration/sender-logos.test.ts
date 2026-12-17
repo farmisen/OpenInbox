@@ -5,10 +5,10 @@ import { env } from 'cloudflare:test';
 import { useFakeApis } from '../helpers/fake';
 import { Client, deliver, email, setupInstance } from '../helpers/client';
 import { refreshSenderLogos } from '../../src/worker/services/sender-logos';
+import { dkimSign } from '../helpers/dkim-sign';
 
 const LOGO =
   '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" viewBox="0 0 100 100"><title>Acme</title><circle cx="50" cy="50" r="40" fill="#e11d48"/></svg>';
-const pass = (d: string) => `dkim=pass header.d=${d}; dmarc=pass header.from=${d}; spf=pass smtp.mailfrom=x@${d}`;
 
 describe("senders' logos", () => {
   let fake: ReturnType<typeof useFakeApis>;
@@ -35,17 +35,17 @@ describe("senders' logos", () => {
     Object.assign(fake.state.logos, { '/acme.svg': LOGO, '/shop.svg': LOGO, '/lax.svg': LOGO, '/bad.svg': '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>' });
   });
 
-  const threadBySubject = async (subject: string) => {
-    const list = await admin.get('/api/threads?mailbox=all&view=inbox');
+  const threadBySubject = async (subject: string, view = 'inbox') => {
+    const list = await admin.get(`/api/threads?mailbox=all&view=${view}`);
     return admin.get(`/api/threads/${list.threads.find((t: { subject: string }) => t.subject === subject).id}`);
   };
 
   it('shows the logo of a domain that passes and enforces DMARC', async () => {
     await admin.patch('/api/admin/settings', { senderLogos: 'on' });
-    await deliver(email({ from: 'Maya <maya@acme.test>', subject: 'From Acme', auth: pass('acme.test') }), { from: 'maya@acme.test', to: 'admin@example.com' });
-    await deliver(email({ from: 'Shop <news@mail.shop.test>', subject: 'From Shop', auth: pass('mail.shop.test') }), { from: 'news@mail.shop.test', to: 'admin@example.com' });
-    await deliver(email({ from: 'Lax <a@lax.test>', subject: 'From Lax', auth: pass('lax.test') }), { from: 'a@lax.test', to: 'admin@example.com' });
-    await deliver(email({ from: 'Bad <a@bad.test>', subject: 'From Bad', auth: pass('bad.test') }), { from: 'a@bad.test', to: 'admin@example.com' });
+    await deliver(await dkimSign(fake, email({ from: 'Maya <maya@acme.test>', subject: 'From Acme' }), 'acme.test'), { from: 'maya@acme.test', to: 'admin@example.com' });
+    await deliver(await dkimSign(fake, email({ from: 'Shop <news@mail.shop.test>', subject: 'From Shop' }), 'mail.shop.test'), { from: 'news@mail.shop.test', to: 'admin@example.com' });
+    await deliver(await dkimSign(fake, email({ from: 'Lax <a@lax.test>', subject: 'From Lax' }), 'lax.test'), { from: 'a@lax.test', to: 'admin@example.com' });
+    await deliver(await dkimSign(fake, email({ from: 'Bad <a@bad.test>', subject: 'From Bad' }), 'bad.test'), { from: 'a@bad.test', to: 'admin@example.com' });
     // Not looked up before the cron runs.
     expect((await threadBySubject('From Acme')).messages[0].fromLogo).toBeNull();
 
@@ -69,9 +69,10 @@ describe("senders' logos", () => {
     expect(await refreshSenderLogos(env)).toBe(0);
     expect(fake.state.requests.length).toBe(before);
 
-    // Mail that doesn't pass DMARC never shows the logo, even from a domain that has one.
-    await deliver(email({ from: 'Maya <maya@acme.test>', subject: 'Unverified', auth: 'dkim=none; dmarc=none header.from=acme.test; spf=neutral' }), { from: 'x@elsewhere.test', to: 'admin@example.com' });
-    expect((await threadBySubject('Unverified')).messages[0].fromLogo).toBeNull();
+    // Mail that doesn't pass DMARC never shows the logo, even from a domain that has one, whatever
+    // Authentication-Results header it carries (acme.test publishes p=reject, so it's in Spam).
+    await deliver(email({ from: 'Maya <maya@acme.test>', subject: 'Unverified', extra: 'Authentication-Results: mx.cloudflare.net; dkim=pass header.d=acme.test; dmarc=pass header.from=acme.test' }), { from: 'x@elsewhere.test', to: 'admin@example.com' });
+    expect((await threadBySubject('Unverified', 'spam')).messages[0].fromLogo).toBeNull();
 
     // Off: initials again, and the logo isn't served.
     await admin.patch('/api/admin/settings', { senderLogos: 'off' });
@@ -81,9 +82,9 @@ describe("senders' logos", () => {
 
   it('is off by default, and turning it on picks up recent senders', async () => {
     expect((await admin.get('/api/admin/settings')).senderLogos).toBe('off');
-    await deliver(email({ from: 'Maya <maya@acme.test>', subject: 'Before', auth: pass('acme.test') }), { from: 'maya@acme.test', to: 'admin@example.com' });
+    await deliver(await dkimSign(fake, email({ from: 'Maya <maya@acme.test>', subject: 'Before' }), 'acme.test'), { from: 'maya@acme.test', to: 'admin@example.com' });
     expect(await refreshSenderLogos(env)).toBe(0);
-    expect(fake.state.requests.some((r) => r.url.startsWith('doh'))).toBe(false);
+    expect(fake.state.requests.some((r) => r.url.includes('_bimi'))).toBe(false);
 
     await admin.patch('/api/admin/settings', { senderLogos: 'on' });
     expect(await refreshSenderLogos(env)).toBe(1);

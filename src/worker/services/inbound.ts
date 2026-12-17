@@ -14,7 +14,8 @@ import { decodeWords } from '../mail/headers';
 import { domainOf, normalizeAddress, parseAddressList, stripPlusTag, type Address } from '../mail/address';
 import { htmlToText, makeSnippet } from '../mail/html';
 import { normalizeSubject, parseIdList, parseMessageId } from '../mail/threading';
-import { authSpamReason, parseAuthResults } from '../mail/auth-results';
+import { authenticate, NOT_CHECKED, type InboundAuth } from '../mail/authenticate';
+import { txtRecords } from '../lib/doh';
 import { newId } from '../lib/ids';
 import { log, logError } from '../lib/log';
 import { DAY } from '../lib/time';
@@ -193,6 +194,7 @@ export interface IngestOptions {
   folderOverride?: 'inbox' | 'archive';
   markRead?: boolean;
   existingRaw?: { key: string; store: 'd1' | 'r2' }; // retry of a message whose raw is already kept
+  retriedLive?: boolean; // that message arrived by email(), so its sender is checked like any live mail
 }
 
 export type IngestResult = { status: 'delivered' | 'spam' | 'duplicate' | 'unparsed' | 'rejected'; messageId?: number; threadId?: number };
@@ -229,8 +231,16 @@ export async function ingest(c: Context, bytes: Uint8Array, o: IngestOptions): P
     if (dup) return duplicate(c, o, bytes.byteLength, p.subject, rawKey, rawStore);
   }
 
-  const auth = parseAuthResults(s.headerList);
-  let spamReason = settings.spamPolicy === 'off' || o.folderOverride ? null : authSpamReason(auth);
+  // Live mail only: imported mail is old enough that keys have rotated and signatures expired.
+  let auth: InboundAuth = NOT_CHECKED;
+  if (o.message || o.retriedLive) {
+    try {
+      auth = await authenticate(bytes, s.headerList, p.from.address, (name) => txtRecords(env, name));
+    } catch (e) {
+      logError('inbound.auth_failed', e, { to: o.rcpt });
+    }
+  }
+  let spamReason = settings.spamPolicy === 'off' || o.folderOverride ? null : auth.spamReason;
   const attachments = s.attachments.map((a) => ({
     id: newId(),
     filename: a.filename ? decodeWords(a.filename) : '',
@@ -525,6 +535,7 @@ export async function retryUnparsed(env: Env, limit = 3): Promise<number> {
       envelopeFrom: r.from_addr,
       recipient: { mailboxId: r.mailbox_id, address: r.delivered_to, via: 'exact' },
       existingRaw: { key: r.raw_key, store: r.raw_store },
+      retriedLive: !!r.from_addr, // imports have no envelope sender
     });
     fixed++;
   }

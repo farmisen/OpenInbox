@@ -1,0 +1,34 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=other.test;
+ i=@other.test; q=dns/txt; s=gone; t=1797478864; h=from : to : subject
+ : date : message-id : mime-version : content-type;
+ bh=acKAvUE2eq6Q+8Ay1cliwsWX13qGoVCoEWTvEU2HU5Q=;
+ b=DOZvI/nkuZpY+bWD0uooo4OSs9L89udAL430WBx82Y9aRU74ImugLCpYl+zfR/j7YKmA0
+ G2cDD1Ty//04yVnTfGWqxCI+QZDwxXP/tXgvdAwspUzr2HSqCuWVGWJefKy3mI2cRbWdU15
+ gxjf6xxXAXOxTecvANEbeQQhqImdH5Olw10x6SxiKi4/dHcj12MBH0NlHck4FN8fd5XWSzV
+ jkhM9+O5ta742ofP8DFCdfTUxeWdnkM3YADNpZ2bUhSh/ImK9UIsV8n08u5x6vMhK0DojZI
+ 4x7nB2aab/DB42tx12p9vmVrXUJXMX9mlNG3509ekQYOGbylav0Mlum4JffA==
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=signer.test;
+ i=@signer.test; q=dns/txt; s=sel2048; t=1797478864; h=from : to :
+ subject : date : message-id : mime-version : content-type;
+ bh=acKAvUE2eq6Q+8Ay1cliwsWX13qGoVCoEWTvEU2HU5Q=;
+ b=DkK/feIQF23mbiaEPwV/YsV5s9BwSl80tJsISbFeyNxpQXoWls7RJZpynuyu7tgAEZH97
+ SjG53zikgSBNbL8D2j6cKUqAvVpIFaf32kVVWSuvG4E9eyooQAe9CXQMaq1pOffSs1GkSxv
+ mxU5FxrEgDOJiYIubWwiUGp7MHWXLsX7i0mC7gbUcLi64wMn2Flm1e/tCFIoONFJVdJcj+f
+ RKpqCkYskPK+NeGvQ+sFLzyzblJEUv/S6aagZanJS3Yd9Q0dqctIZct1sfJAXfiTlIl2lbm
+ jaxMNNzucwWZh01gwbWdd3E3GhibiMy+1tCxtuFhzQpLkPwFxOQg3bmu+BuQ==
+Received: from mx.example.net by mx.cloudflare.net
+From: Sender <alice@signer.test>
+To: Owner <owner@example.com>
+Subject: Two signatures
+Date: Wed, 16 Dec 2026 10:00:00 +0000
+Message-ID: <Two-signatures@signer.test>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello  there,	 
+
+This line   has runs of    spaces and a tab	here.  
+Second paragraph.
+
+
+

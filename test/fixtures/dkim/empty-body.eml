@@ -1,0 +1,18 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=signer.test;
+ i=@signer.test; q=dns/txt; s=sel2048; t=1797478864; h=from : to :
+ subject : date : message-id : mime-version : content-type;
+ bh=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=;
+ b=dF83qbn2Bc6BxN8lS0rGDc6mzA3er8ypkyh1Hx7FmoAx+iotvOARgPBUGZmiEDKFlpLxq
+ ORmXrm0Jwp3JbVfK4zu+GiaHin8gCTr0wTqDX6n8+DAJtvztMeNfQlEvtDlqKPO/s+0Uf1q
+ +tYBaN5yF5Co5VU/kpIpk7AqGg9OnKDDOMdw+x4wJSX97J/Qyz+VwCMWwe9GzxRm8M/Oobc
+ WQDmeM07Lr9AfG3fg8RTNo814yfo+wkQ+U2CZSCetC/KT6bplzV9xMc7qADCMy+TwsiOo8o
+ MSvfInpdB4VnyFRofb9poGyfk7T5YukSeDJQheYuDsMctSJgnXYJWIBkOJkw==
+Received: from mx.example.net by mx.cloudflare.net
+From: Sender <alice@signer.test>
+To: Owner <owner@example.com>
+Subject: Empty body
+Date: Wed, 16 Dec 2026 10:00:00 +0000
+Message-ID: <Empty-body@signer.test>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+

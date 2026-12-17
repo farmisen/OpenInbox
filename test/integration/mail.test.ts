@@ -10,9 +10,10 @@ async function connectResend(c: Client) {
 }
 
 describe('inbound mail', () => {
+  let fake: ReturnType<typeof useFakeApis>;
   let admin: Client;
   beforeEach(async () => {
-    useFakeApis();
+    fake = useFakeApis();
     admin = new Client();
     await setupInstance(admin);
   });
@@ -33,7 +34,8 @@ describe('inbound mail', () => {
 
     const detail = await admin.get(`/api/threads/${threads[0].id}`);
     expect(detail.messages.map((m: { text: string }) => m.text)[0]).toContain('120 EUR');
-    expect(detail.messages[0].auth).toEqual({ spf: 'pass', dkim: 'pass', dmarc: 'pass' });
+    // Unsigned mail: no DKIM signature, and sender.test publishes no DMARC record.
+    expect(detail.messages[0].auth).toEqual({ spf: null, dkim: 'none', dmarc: 'none' });
 
     const found = await admin.get('/api/search?q=invoice');
     expect(found.threads).toHaveLength(1);
@@ -73,7 +75,10 @@ describe('inbound mail', () => {
     await admin.patch(`/api/admin/domains/${adminBox.domainId}`, { catchAllMailboxId: adminBox.id });
     expect((await deliver(email({ subject: 'Via catch-all' }), { from: 'ann@sender.test', to: 'random@example.com' })).rejected).toBeNull();
 
-    await deliver(email({ subject: 'Spoofed', auth: 'dkim=none; dmarc=fail header.from=bank.test; spf=fail smtp.mailfrom=x@bank.test' }), { from: 'x@bank.test', to: 'admin@example.com' });
+    // Unsigned mail from a domain that publishes p=reject goes to Spam, whatever Authentication-Results it claims.
+    fake.state.publicTxt['_dmarc.bank.test'] = ['v=DMARC1; p=reject'];
+    const forged = 'Authentication-Results: mx.cloudflare.net; dkim=pass header.d=bank.test; dmarc=pass header.from=bank.test; spf=pass smtp.mailfrom=x@bank.test';
+    await deliver(email({ from: 'Bank <alerts@bank.test>', subject: 'Spoofed', extra: forged }), { from: 'x@bank.test', to: 'admin@example.com' });
     const spam = await admin.get('/api/threads?mailbox=all&view=spam');
     expect(spam.threads.map((t: { subject: string }) => t.subject)).toEqual(['Spoofed']);
 

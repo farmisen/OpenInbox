@@ -88,7 +88,7 @@ OpenInbox is built for everyday conversations. It is not a bulk or marketing sen
 
 **Security**
 - HTML mail is sanitized and sandboxed, and remote images are blocked until you allow them.
-- Mail that fails SPF, DKIM or DMARC goes to Spam.
+- DKIM signatures are verified on arrival, and mail that fails DMARC goes to Spam when the sender's domain asks for it (`p=quarantine` or `p=reject`). SPF isn't checked.
 - Optional senders' logos ([BIMI](https://bimigroup.org/)) next to mail that passes DMARC, fetched by the server so senders can't tell when you read their mail.
 - Optional two-factor sign-in. Stored credentials are encrypted.
 
@@ -287,6 +287,7 @@ RESEND_API_BASE=http://127.0.0.1:8790/resend
 BREVO_API_BASE=http://127.0.0.1:8790/brevo
 MAILJET_API_BASE=http://127.0.0.1:8790/mailjet
 GITHUB_API_BASE=http://127.0.0.1:8790/github
+DOH_API_BASE=http://127.0.0.1:8790/doh/dns-query
 WORKER_NAME=openinbox
 ```
 
