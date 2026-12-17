@@ -581,7 +581,7 @@ function Notes({ threadId, notes, currentUserId }: { threadId: number; notes: Th
 }
 
 function authOk(m: Message): boolean {
-  return m.auth.dmarc === 'pass' || (m.auth.dkim === 'pass' && m.auth.spf === 'pass');
+  return m.auth.dmarc === 'pass';
 }
 
 function AuthBadge({ m }: { m: Message }) {
@@ -600,7 +600,7 @@ function AuthBadge({ m }: { m: Message }) {
           {rows.map(([k, v]) => (
             <div key={k} className="flex justify-between">
               <span>{k}</span>
-              <span className={cn('font-semibold', v && v !== 'pass' && v !== 'none' && 'text-[oklch(0.8_0.15_60)]')}>{v ?? 'n/a'}</span>
+              <span className={cn('font-semibold', v && v !== 'pass' && v !== 'none' && 'text-[oklch(0.8_0.15_60)]')}>{v ?? 'not checked'}</span>
             </div>
           ))}
         </div>
@@ -887,7 +887,7 @@ function MessageItem({
             <>
               <dt className="text-faint">Security</dt>
               <dd className={authOk(m) ? 'text-success' : 'text-warning'}>
-                SPF {m.auth.spf ?? 'n/a'} · DKIM {m.auth.dkim ?? 'n/a'} · DMARC {m.auth.dmarc ?? 'n/a'}
+                SPF {m.auth.spf ?? 'not checked'} · DKIM {m.auth.dkim ?? 'not checked'} · DMARC {m.auth.dmarc ?? 'not checked'}
               </dd>
             </>
           )}

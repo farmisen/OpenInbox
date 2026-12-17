@@ -1,0 +1,25 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=signer.test;
+ i=@signer.test; q=dns/txt; s=selpkcs1; t=1797478864; h=from : to :
+ subject : date : message-id : mime-version : content-type;
+ bh=acKAvUE2eq6Q+8Ay1cliwsWX13qGoVCoEWTvEU2HU5Q=;
+ b=wsljdDx5sra5RpTajO65vupfbhni1MuIRvM9uB4ho86i2eYSSsVu0gWsQO7gkAkSH+sZc
+ VjZBijqvnQjTqmImUikQhYbl0eogslo0wIEaDp1Ud8wXC/5DbAuEXFgJJXZIuAdfsrW/x18
+ 3VNT+xKwkoGR49+Ti+qUKobUQkLoqrSJQYsspg0PR6dxm1n/cQr8Q0YxczPusq27JZv43kJ
+ /TFEynWmocxrRAJA7oh28MgxK+un/qsM13WpFAKK3YW0jPemnq5CY0wzrUv+o7ctXSBzHdE
+ elwR1q7bFtXLMZQjAllJYh1eX25eVkFObHkGlqvXmlzPrPqS0lYnFDLkYQ4A==
+Received: from mx.example.net by mx.cloudflare.net
+From: Sender <alice@signer.test>
+To: Owner <owner@example.com>
+Subject: Bare PKCS1 key
+Date: Wed, 16 Dec 2026 10:00:00 +0000
+Message-ID: <Bare-PKCS1-key@signer.test>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello  there,	 
+
+This line   has runs of    spaces and a tab	here.  
+Second paragraph.
+
+
+

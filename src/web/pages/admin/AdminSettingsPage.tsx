@@ -76,7 +76,10 @@ function GeneralSettings() {
             ))}
           </Select>
         </Field>
-        <Field label="Failed SPF / DKIM / DMARC" hint="What to do with mail that fails sender authentication.">
+        <Field
+          label="Mail that fails DMARC"
+          hint="For mail without a valid DKIM signature from a sender's domain that publishes p=quarantine or p=reject. SPF isn't checked, so genuine mail that relies on SPF alone fails too, and Reject it bounces it."
+        >
           <Select value={s.spamPolicy} onChange={(e) => set('spamPolicy', e.target.value as InstanceSettings['spamPolicy'])}>
             <option value="off">Deliver normally</option>
             <option value="spam">Move to Spam</option>

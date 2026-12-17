@@ -22,7 +22,7 @@ describe('forwarding', () => {
     fake.state.destinations.find((d) => d.email === address)!.verified = new Date().toISOString();
   };
   const inbox = async () => (await admin.get('/api/threads?mailbox=all&view=inbox')).threads.map((t: { subject: string }) => t.subject).sort();
-  const send = (subject: string, auth?: string) => deliver(email({ subject, auth }), { from: 'ann@sender.test', to: 'admin@example.com' });
+  const send = (subject: string, from?: string) => deliver(email({ subject, from }), { from: 'ann@sender.test', to: 'admin@example.com' });
 
   it('keeps a copy and forwards to the verified addresses the mailbox picked', async () => {
     await admin.post('/api/admin/forwarding', { email: 'Me@Gmail.test' });
@@ -40,8 +40,9 @@ describe('forwarding', () => {
     expect((await send('After verifying')).forwarded).toEqual(['me@gmail.test']);
     expect(await inbox()).toEqual(['After verifying', 'Before verifying']);
 
-    // Spam stays here.
-    expect((await send('Spoofed', 'dkim=none; dmarc=fail header.from=bank.test; spf=fail smtp.mailfrom=x@bank.test')).forwarded).toEqual([]);
+    // Spam stays here: unsigned mail from a domain that publishes p=reject.
+    fake.state.publicTxt['_dmarc.bank.test'] = ['v=DMARC1; p=reject'];
+    expect((await send('Spoofed', 'Bank <alerts@bank.test>')).forwarded).toEqual([]);
 
     // A removed address is no longer forwarded to, even though the mailbox still lists it.
     await admin.del(`/api/admin/forwarding/${encodeURIComponent('me@gmail.test')}`);

@@ -1,6 +1,7 @@
 // README screenshots with realistic demo mail. Runs only with OI_SCREENSHOTS=1, after
 // app.spec.ts has set up the instance (files run in name order with one worker).
 import { expect, test, type Page } from '@playwright/test';
+import { signed } from './signed';
 
 const APP = 'http://localhost:5174';
 test.skip(process.env.OI_SCREENSHOTS !== '1', 'Set OI_SCREENSHOTS=1 to refresh the README screenshots.');
@@ -13,7 +14,6 @@ async function deliver(from: string, fromName: string, subject: string, body: st
     `Subject: ${subject}`,
     `Date: ${new Date().toUTCString()}`,
     `Message-ID: <${id}>`,
-    `Authentication-Results: mx.cloudflare.net; dkim=pass header.d=${from.split('@')[1]}; dmarc=pass header.from=${from.split('@')[1]}; spf=pass smtp.mailfrom=${from}`,
     ...(opts.extra ? [opts.extra] : []),
     'MIME-Version: 1.0',
   ];
@@ -32,7 +32,7 @@ async function deliver(from: string, fromName: string, subject: string, body: st
       '',
     ].join('\n');
   } else raw = [...head, 'Content-Type: text/plain; charset=utf-8', '', body, ''].join('\n');
-  await fetch(`${APP}/cdn-cgi/handler/email?from=${encodeURIComponent(from)}&to=admin@example.com`, { method: 'POST', body: raw.replace(/\r?\n/g, '\r\n') });
+  await fetch(`${APP}/cdn-cgi/handler/email?from=${encodeURIComponent(from)}&to=admin@example.com`, { method: 'POST', body: await signed(raw, from.split('@')[1]) });
 }
 
 async function login(page: Page) {

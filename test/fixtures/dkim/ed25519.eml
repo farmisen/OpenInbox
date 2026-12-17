@@ -1,0 +1,22 @@
+DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/relaxed; d=signer.test;
+ i=@signer.test; q=dns/txt; s=seled; t=1797478864; h=from : to :
+ subject : date : message-id : mime-version : content-type;
+ bh=acKAvUE2eq6Q+8Ay1cliwsWX13qGoVCoEWTvEU2HU5Q=;
+ b=fPqhPlx/Xi1gILcVA9LqgS6JCwijSKdPHERmK8bpbIouDs6MlPSl0r3fh1nFOkAGObcg9
+ jruQy08BCuwjmmMBg==
+Received: from mx.example.net by mx.cloudflare.net
+From: Sender <alice@signer.test>
+To: Owner <owner@example.com>
+Subject: Ed25519 signed
+Date: Wed, 16 Dec 2026 10:00:00 +0000
+Message-ID: <Ed25519-signed@signer.test>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello  there,	 
+
+This line   has runs of    spaces and a tab	here.  
+Second paragraph.
+
+
+

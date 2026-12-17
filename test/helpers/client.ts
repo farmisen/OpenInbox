@@ -97,7 +97,6 @@ export function email(opts: {
   messageId?: string;
   inReplyTo?: string;
   references?: string;
-  auth?: string;
   extra?: string;
 }): string {
   counter++;
@@ -110,7 +109,6 @@ export function email(opts: {
   ];
   if (opts.inReplyTo) lines.push(`In-Reply-To: <${opts.inReplyTo}>`);
   if (opts.references) lines.push(`References: ${opts.references}`);
-  lines.push(`Authentication-Results: mx.cloudflare.net; ${opts.auth ?? 'dkim=pass header.d=sender.test; dmarc=pass header.from=sender.test; spf=pass smtp.mailfrom=ann@sender.test'}`);
   if (opts.extra) lines.push(opts.extra);
   lines.push('Content-Type: text/plain; charset=utf-8', '', opts.body ?? `Hello number ${counter}.`, '');
   return lines.join('\n');

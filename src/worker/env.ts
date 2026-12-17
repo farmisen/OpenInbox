@@ -12,6 +12,7 @@ export interface Env {
   BREVO_API_BASE?: string;
   MAILJET_API_BASE?: string;
   GITHUB_API_BASE?: string;
+  DOH_API_BASE?: string; // DNS-over-HTTPS resolver (TXT lookups for DKIM, DMARC and logos)
   WORKER_NAME?: string;
 }
 

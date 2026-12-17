@@ -1,0 +1,25 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=simple/simple; d=signer.test;
+ i=@signer.test; q=dns/txt; s=sel2048; t=1797478864; h=from : to :
+ subject : date : message-id : mime-version : content-type;
+ bh=ZeqnpEW7uw1rJNkr1heYN+THVJjdO6ssBqNYlzryx5Q=;
+ b=WxdAMWCFTf/gYyiQw9qLR7TTZGGDOEiXBkrEQQKuWOzfAaGf/UUveLqblYeWcVdLETLWQ
+ ELHODjT6rThaJ+pJz8SSX9REIiaRG9gN6UXyJPABj5ICK8MBQLioI13puwvyBsNK+laDm0Z
+ 7HEAu2prXzOo/slOOSUTiPVBqpuApVXa3+GHWKUtlqQVGcaKO7dtxDGztehDnszXJkF+MT3
+ 2JPaH9+0x07Z7AY/AVvXCANdUJl94DnIBWOTWtOsX/Xhm7rK+GzfTVqF/2XiYyjh6dKo7HN
+ DUsgm6daZr4G7YzhYbncroNIwUdJTkgh0Fu4V+F06yxXsdg2e4jGC9z2e46w==
+Received: from mx.example.net by mx.cloudflare.net
+From: Sender <alice@signer.test>
+To: Owner <owner@example.com>
+Subject: Simple simple
+Date: Wed, 16 Dec 2026 10:00:00 +0000
+Message-ID: <Simple-simple@signer.test>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello  there,	 
+
+This line   has runs of    spaces and a tab	here.  
+Second paragraph.
+
+
+

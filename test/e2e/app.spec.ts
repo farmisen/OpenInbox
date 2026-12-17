@@ -3,6 +3,7 @@
 // With OI_SCREENSHOTS=1 it also refreshes the README screenshots in docs/screenshots.
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { signed } from './signed';
 
 const MOCK = 'http://127.0.0.1:8790';
 const APP = 'http://localhost:5174';
@@ -40,7 +41,6 @@ function mail(o: { from: string; to: string; subject: string; body: string; id: 
     `Subject: ${o.subject}`,
     `Date: ${new Date().toUTCString()}`,
     `Message-ID: <${o.id}>`,
-    'Authentication-Results: mx.cloudflare.net; dkim=pass header.d=acme.test; dmarc=pass header.from=acme.test; spf=pass smtp.mailfrom=maya@acme.test',
     ...(o.extra ? [o.extra] : []),
     'Content-Type: text/plain; charset=utf-8',
     '',
@@ -126,8 +126,8 @@ test('setup, send, receive, reply, search and isolate members', async ({ page, b
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Saved')).toBeVisible();
 
-  // 4. Receive mail, read it, reply.
-  expect(await deliver(mail({ from: 'Maya Chen <maya@acme.test>', to: 'admin@example.com', subject: 'Q4 planning agenda', body: 'Can we meet Thursday about the budget?', id: 'q4-1@acme.test' }), 'maya@acme.test', 'admin@example.com')).toBe(200);
+  // 4. Receive mail, read it, reply. The first message is signed by its sender's domain, Bob's isn't.
+  expect(await deliver(await signed(mail({ from: 'Maya Chen <maya@acme.test>', to: 'admin@example.com', subject: 'Q4 planning agenda', body: 'Can we meet Thursday about the budget?', id: 'q4-1@acme.test' }), 'acme.test'), 'maya@acme.test', 'admin@example.com')).toBe(200);
   expect(await deliver(mail({ from: 'Maya Chen <maya@acme.test>', to: 'bob@example.com', subject: 'For Bob only', body: 'Private note for Bob.', id: 'bob-1@acme.test' }), 'maya@acme.test', 'bob@example.com')).toBe(200);
   expect(await deliver(mail({ from: 'x@acme.test', to: 'nobody@example.com', subject: 'x', body: 'x', id: 'x@acme.test' }), 'x@acme.test', 'nobody@example.com')).toBe(400);
 
@@ -136,6 +136,7 @@ test('setup, send, receive, reply, search and isolate members', async ({ page, b
   await expect(page.getByText('For Bob only')).toHaveCount(0);
   await page.getByText('Q4 planning agenda').click();
   await expect(page.getByText('Can we meet Thursday about the budget?')).toBeVisible();
+  await expect(page.getByText('Verified sender', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Reply', exact: true }).last().click();
   await expect(page.locator('.ProseMirror table img[alt="Acme logo"]')).toBeVisible();
   await page.locator('.ProseMirror p').first().click();
@@ -196,6 +197,8 @@ test('setup, send, receive, reply, search and isolate members', async ({ page, b
   await expect(bob.getByRole('link', { name: 'Admin' })).toHaveCount(0);
   const adminApi = await bob.request.get(`${APP}/api/admin/overview`);
   expect(adminApi.status()).toBe(403);
+  await bob.getByText('For Bob only').click();
+  await expect(bob.getByText('Unverified sender', { exact: true })).toBeVisible();
   await bobCtx.close();
 
   // 8. Select all conversations: more than one page, archived in batches on the server.

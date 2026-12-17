@@ -7,12 +7,13 @@
 // X.509 chain and the logo's hash in it. The admin setting says so.
 import type { Env } from '../env';
 import { all, first, placeholders, run } from '../db/db';
-import { unquoteTxt } from '../cloudflare/spf';
+import { txtRecords } from '../lib/doh';
 import { BIMI_MAX_SVG, checkBimiSvg, dmarcEnforced, isBimi } from '../mail/bimi';
+import { orgDomain } from '../mail/dmarc';
+import { recordTags } from '../mail/tags';
 import { DAY, HOUR } from '../lib/time';
 import { logError } from '../lib/log';
 
-const DOH = 'https://cloudflare-dns.com/dns-query';
 // A lookup makes at most five requests (BIMI and DMARC records at the domain and its
 // organizational domain, then the logo). Five domains per run is 25 requests, which run on their
 // own cron minute (cron.ts) to stay inside the free plan's 50 subrequests per invocation.
@@ -22,23 +23,6 @@ export const SENDER_LOGO_WINDOW = 30 * DAY;
 const VALID_DOMAIN = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 
 export const senderDomain = (address: string) => address.slice(address.lastIndexOf('@') + 1).toLowerCase();
-
-// The organizational domain, approximated without the public suffix list: the last two labels,
-// or three under a country code's common second level (example.co.uk).
-export function orgDomain(domain: string): string {
-  const labels = domain.split('.');
-  const three = labels.length > 2 && /^[a-z]{2}$/.test(labels[labels.length - 1]) && /^(co|com|net|org|ac|gov|edu|ne|or|go)$/.test(labels[labels.length - 2]);
-  return labels.slice(three ? -3 : -2).join('.');
-}
-
-// A record's tag, e.g. l= in "v=BIMI1; l=https://…".
-export function recordTag(record: string, name: string): string | undefined {
-  for (const part of record.split(';')) {
-    const i = part.indexOf('=');
-    if (i > 0 && part.slice(0, i).trim().toLowerCase() === name) return part.slice(i + 1).trim();
-  }
-  return undefined;
-}
 
 // Notes a sender whose mail passed DMARC, at most one write a day per domain.
 export function noteSenderStmt(db: D1Database, domain: string, now: number): D1PreparedStatement {
@@ -61,18 +45,11 @@ export async function noteRecentSenders(db: D1Database): Promise<void> {
   );
 }
 
-async function txt(name: string): Promise<string[]> {
-  const res = await fetch(`${DOH}?name=${encodeURIComponent(name)}&type=TXT`, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(5000) });
-  if (!res.ok) throw new Error(`DNS lookup for ${name} failed (${res.status})`);
-  const r = await res.json<{ Answer?: { type: number; data: string }[] }>();
-  return (r.Answer ?? []).filter((a) => a.type === 16).map((a) => unquoteTxt(a.data));
-}
-
 // Looks at the domain, then its organizational domain.
-async function findRecord(domain: string, prefix: string, match: (r: string) => boolean): Promise<string | null> {
+async function findRecord(env: Env, domain: string, prefix: string, match: (r: string) => boolean): Promise<string | null> {
   const org = orgDomain(domain);
   for (const d of org === domain ? [domain] : [domain, org]) {
-    const found = (await txt(`${prefix}.${d}`)).find(match);
+    const found = (await txtRecords(env, `${prefix}.${d}`)).find(match);
     if (found) return found;
   }
   return null;
@@ -99,11 +76,11 @@ export async function readLimited(res: Response, max: number): Promise<string | 
 
 // The domain's logo, or null when it publishes none, declines (empty l=), doesn't enforce DMARC,
 // or serves something that isn't a valid SVG Tiny PS logo over HTTPS.
-export async function lookupLogo(domain: string): Promise<string | null> {
-  const record = await findRecord(domain, 'default._bimi', isBimi);
-  const url = record ? recordTag(record, 'l')?.split(',')[0].trim() : undefined;
+export async function lookupLogo(env: Env, domain: string): Promise<string | null> {
+  const record = await findRecord(env, domain, 'default._bimi', isBimi);
+  const url = record ? recordTags(record).get('l')?.split(',')[0].trim() : undefined;
   if (!url?.startsWith('https://')) return null;
-  if (!dmarcEnforced(await findRecord(domain, '_dmarc', (r) => /^v=DMARC1/i.test(r)))) return null;
+  if (!dmarcEnforced(await findRecord(env, domain, '_dmarc', (r) => /^v=DMARC1/i.test(r)))) return null;
   const res = await fetch(url, { headers: { accept: 'image/svg+xml' }, signal: AbortSignal.timeout(5000) });
   // res.url is where redirects ended (empty for a response that wasn't fetched, as in tests).
   if (!res.ok || !(res.url || url).startsWith('https://')) return null;
@@ -118,7 +95,7 @@ export async function refreshSenderLogos(env: Env): Promise<number> {
   const due = await all<{ domain: string }>(env.DB, 'SELECT domain FROM sender_logo_cache WHERE checked_at < ? ORDER BY checked_at LIMIT ?', now - DAY, PER_RUN);
   for (const { domain } of due) {
     try {
-      const svg = VALID_DOMAIN.test(domain) ? await lookupLogo(domain) : null;
+      const svg = VALID_DOMAIN.test(domain) ? await lookupLogo(env, domain) : null;
       await run(env.DB, 'UPDATE sender_logo_cache SET svg = ?, checked_at = ? WHERE domain = ?', svg, now, domain);
     } catch (e) {
       logError('sender_logo.lookup', e, { domain });

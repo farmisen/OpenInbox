@@ -1,0 +1,25 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=signer.test;
+ i=@signer.test; q=dns/txt; s=sel2048; t=1797478864; h=from : to :
+ subject : date : message-id : mime-version : content-type : from :
+ subject; bh=acKAvUE2eq6Q+8Ay1cliwsWX13qGoVCoEWTvEU2HU5Q=;
+ b=Dvq4Pllk1BYzlgVv9NBNirLXW0z8dP2SZ+fjrvWw/9MWernCvGMf7swiZJ4C69d3T1mFv
+ eB8nDTncq963V6XTpFXhIC7eDgRB2fdb7/os3Thc0BQOhn/J8XGLq7v/OTLyh1HP3QT6nG1
+ KFbPGY1YXzuLZ/UgpRx/BFjEF5tK2Kcm+PSv3XrnvkF7307Bgg5RO1SYZGIyAgX2ekhdcAV
+ v1WBRrVlVMkcZ9CmA574Wq8KheX0WHExbs/n5FEebzchFqRQvlHN5lA9Iy+waX/s/pefdLj
+ QYoFwuSIyBukZZ6Rc1egM9GLpDG9O4dVJ/SRKCXmhyE6TnOPC4/4/1YgeU2g==
+Received: from mx.example.net by mx.cloudflare.net
+From: Sender <alice@signer.test>
+To: Owner <owner@example.com>
+Subject: Over signed
+Date: Wed, 16 Dec 2026 10:00:00 +0000
+Message-ID: <Over-signed@signer.test>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello  there,	 
+
+This line   has runs of    spaces and a tab	here.  
+Second paragraph.
+
+
+
